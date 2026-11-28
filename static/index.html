@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartTransit | Urban Route Optimizer & SDG Climate Engine</title>
+  <meta name="description" content="Minimalist, high-performance public transit route optimizer using Dijkstra shortest-path algorithms, multi-criteria tradeoff analysis, and UN SDG 11 & SDG 13 climate impact analytics.">
+
+  <!-- Clean Sans & Monospace Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation Header -->
+    <header class="top-nav">
+      <div class="nav-brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 3v18"/>
+            <path d="M3 12h18"/>
+            <circle cx="12" cy="12" r="3" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Smart<span>Transit</span> <span class="badge-tag">AI Route Engine</span></h1>
+          <p>Dijkstra Shortest-Path & UN SDG 11/13 Climate Analytics</p>
+        </div>
+      </div>
+
+      <div class="nav-presets">
+        <span class="preset-label">Quick Commutes:</span>
+        <button class="preset-btn" data-origin="S1" data-dest="S6" title="Central Station to Airport Terminal">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3.5c-.5-.5-2.5 0-4 1.5L13.5 8.5 5.3 6.7c-.8-.2-1.6.3-1.8 1.1s.3 1.6 1.1 1.8l6.3 3.6-3.1 3.1-2.4-.6c-.5-.1-1 .1-1.3.4l-.8.8 3.5 1.8 1.8 3.5.8-.8c.3-.3.5-.8.4-1.3l-.6-2.4 3.1-3.1 3.6 6.3c.3.5.8.8 1.4.8.2 0 .4 0 .6-.1.8-.3 1.3-1.1 1.1-1.9z"/></svg>
+          Airport Express
+        </button>
+        <button class="preset-btn" data-origin="S2" data-dest="S4" title="Tech Park to University">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          Tech to Campus
+        </button>
+        <button class="preset-btn" data-origin="S5" data-dest="S3" title="Greenfield Suburb to Hospital">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/><path d="M9 10h6M12 7v6"/></svg>
+          Greenfield to Hospital
+        </button>
+      </div>
+
+      <div class="nav-actions">
+        <div class="status-pill">
+          <span class="pulse-dot"></span>
+          <span class="status-text">Network Live</span>
+        </div>
+        <button id="btnAddConnection" class="btn btn-secondary btn-sm" title="Create connection between stations">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          Add Route
+        </button>
+        <button id="btnResetNetwork" class="btn btn-outline btn-sm" title="Reset to standard prototype network">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main-workspace">
+      <!-- Left Panel: Route Planning & Criteria -->
+      <aside class="planner-panel glass-card">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <span class="panel-icon-svg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            </span>
+            <h2>Journey Planner</h2>
+          </div>
+          <span class="hint-pill">Interactive Dijkstra</span>
+        </div>
+
+        <form id="routeForm" class="route-form">
+          <!-- Origin & Destination -->
+          <div class="trip-inputs">
+            <div class="input-group">
+              <label for="selectOrigin">
+                <span class="point-badge point-origin">A</span> Origin Station
+              </label>
+              <div class="select-wrapper">
+                <select id="selectOrigin" required></select>
+                <div class="select-caret">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="swap-divider-row">
+              <span class="swap-line"></span>
+              <button type="button" id="btnSwapStops" class="btn-swap" title="Reverse Trip (Swap Origin & Destination)" aria-label="Swap origin and destination">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16V4M7 4L3 8M7 4L11 8M17 8V20M17 20L21 16M17 20L13 16"/></svg>
+              </button>
+              <span class="swap-line"></span>
+            </div>
+
+            <div class="input-group">
+              <label for="selectDest">
+                <span class="point-badge point-dest">B</span> Destination Station
+              </label>
+              <div class="select-wrapper">
+                <select id="selectDest" required></select>
+                <div class="select-caret">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </form>
+
+        <!-- Unified Optimization Criteria & Multi-Option Matrix -->
+        <div class="comparison-section unified-criteria-section">
+          <div class="section-header-flex">
+            <span class="section-label">Optimization Criteria & Tradeoffs</span>
+            <span class="badge-mini">Click to Select</span>
+          </div>
+
+          <div id="criteriaMatrixGrid" class="matrix-grid">
+            <div class="matrix-placeholder">Select origin & destination to view routing criteria.</div>
+          </div>
+        </div>
+
+        <!-- Transit Modes Legend -->
+        <div class="modes-legend">
+          <div class="section-header-flex">
+            <span class="section-label">Transit Modes & Emission Factors</span>
+          </div>
+          <div id="modesList" class="modes-list">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Panel: Interactive Network Map Visualizer -->
+      <section class="network-panel glass-card">
+        <div class="map-toolbar">
+          <div class="map-title-bar">
+            <h3>Transit Network Topology</h3>
+            <span id="networkSummaryBadge" class="summary-pill">Loading network...</span>
+          </div>
+          <div class="map-controls">
+            <button id="btnZoomIn" class="btn-ctrl" title="Zoom In">
+              <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <button id="btnZoomOut" class="btn-ctrl" title="Zoom Out">
+              <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg>
+            </button>
+            <button id="btnFitMap" class="btn-ctrl" title="Reset View">
+              <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+              Fit
+            </button>
+          </div>
+        </div>
+
+        <div class="canvas-container" id="canvasContainer">
+          <canvas id="networkCanvas"></canvas>
+          
+          <!-- Node Context Radial/Action Bar -->
+          <div id="nodeContextBar" class="node-context-bar">
+            <button id="btnCtxConnect" class="ctx-btn" title="Drag to draw link to another station">
+              <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              Connect
+            </button>
+            <button id="btnCtxOrigin" class="ctx-btn" title="Set this station as Origin (A)">
+              <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+              Origin
+            </button>
+            <button id="btnCtxDest" class="ctx-btn" title="Set this station as Destination (B)">
+              <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              Dest
+            </button>
+            <button id="btnCtxDelete" class="ctx-btn danger" title="Delete this station and connected links">
+              <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              Delete
+            </button>
+          </div>
+
+          <!-- Quick Connect Popover -->
+          <div id="quickConnectPopover" class="quick-connect-popover">
+            <h4 id="qcTitle">Connect Stations</h4>
+            <div class="quick-connect-row">
+              <label for="qcVehicle">Transport Mode (Dedicated Lane)</label>
+              <select id="qcVehicle"></select>
+            </div>
+            <div class="quick-connect-row">
+              <label for="qcDistance">Distance (km)</label>
+              <input type="number" id="qcDistance" step="0.5" min="0.5" value="7.0">
+            </div>
+            <div class="quick-connect-actions">
+              <button type="button" id="qcBtnCancel" class="btn btn-outline btn-sm">Cancel</button>
+              <button type="button" id="qcBtnConfirm" class="btn btn-primary btn-sm">Connect</button>
+            </div>
+          </div>
+
+          <div id="mapTooltip" class="map-tooltip"></div>
+          <div class="map-overlay-instructions">
+            <span><strong>Controls:</strong> Drag stations to position. Click station to <strong>Connect / Set Origin / Delete</strong>. Click route badge to delete.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Itinerary & SDG Climate Impact Report -->
+      <aside class="details-panel glass-card">
+        <div class="details-scroll-flow">
+          <!-- Metrics Summary Ribbon -->
+          <div class="metrics-ribbon" id="metricsRibbon">
+            <div class="metric-card">
+              <span class="metric-icon-svg">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </span>
+              <div class="metric-content">
+                <span class="metric-value" id="valTotalTime">--</span>
+                <span class="metric-label">Travel Time</span>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <span class="metric-icon-svg">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><circle cx="12" cy="15" r="2"/></svg>
+              </span>
+              <div class="metric-content">
+                <span class="metric-value" id="valTotalFare">--</span>
+                <span class="metric-label">Estimated Fare</span>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <span class="metric-icon-svg">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M6 15v-3a6 6 0 0 1 6-6h3"/></svg>
+              </span>
+              <div class="metric-content">
+                <span class="metric-value" id="valTotalDist">--</span>
+                <span class="metric-label">Total Distance</span>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <span class="metric-icon-svg">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+              </span>
+              <div class="metric-content">
+                <span class="metric-value" id="valTotalCo2">--</span>
+                <span class="metric-label">Carbon Footprint</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 1: Turn-by-Turn Transit Segments -->
+          <div class="itinerary-section">
+            <div class="section-header-flex">
+              <span class="section-label">
+                <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
+                Itinerary & Turn-by-Turn Segments
+              </span>
+            </div>
+            <div id="segmentsList" class="segments-list">
+              <div class="empty-state">
+                <div class="empty-icon-svg">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                </div>
+                <p>Choose an Origin and Destination to preview the step-by-step route itinerary.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: UN SDG Climate Impact -->
+          <div class="sdg-section">
+            <div class="section-header-flex">
+              <span class="section-label">
+                <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+                UN SDG Climate Impact & Modal Footprint
+              </span>
+            </div>
+            <div class="sdg-container" id="sdgContainer">
+              <div class="empty-state">
+                <div class="empty-icon-svg">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                </div>
+                <p>Run a route to see UN SDG 11 & SDG 13 climate performance evaluation.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Footer Banner -->
+    <footer class="app-footer">
+      <div class="footer-left">
+        <span>Framework: Python Object-Oriented Graph Network + Dijkstra Shortest Path</span>
+      </div>
+      <div class="footer-center">
+        <span>SDG 11: Sustainable Cities & Communities | SDG 13: Climate Action</span>
+      </div>
+      <div class="footer-right">
+        <span>Local Backend: <code>http://localhost:5000</code></span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal: Add Connection -->
+  <div id="modalAddConnection" class="modal-backdrop">
+    <div class="modal-dialog glass-card">
+      <div class="modal-header">
+        <h3>Create Transit Route Link</h3>
+        <button class="modal-close" data-modal="modalAddConnection" aria-label="Close modal">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="formAddConnection">
+        <div class="modal-body">
+          <div class="input-group">
+            <label for="connOrigin">Origin Station</label>
+            <div class="select-wrapper">
+              <select id="connOrigin" required></select>
+              <div class="select-caret">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="connDest">Destination Station</label>
+            <div class="select-wrapper">
+              <select id="connDest" required></select>
+              <div class="select-caret">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="connDist">Distance (km)</label>
+            <input type="number" id="connDist" step="0.1" min="0.5" placeholder="8.5" required>
+          </div>
+          <div class="input-group">
+            <label for="connVehicle">Transit Vehicle Mode</label>
+            <div class="select-wrapper">
+              <select id="connVehicle" required></select>
+              <div class="select-caret">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="checkbox-group">
+            <label>
+              <input type="checkbox" id="connBidi" checked>
+              Bidirectional Track (both directions)
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-modal="modalAddConnection">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Route Connection</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
