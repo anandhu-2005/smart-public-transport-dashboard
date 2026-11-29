@@ -387,5 +387,5 @@ def run_server(port=None):
 
 
 if __name__ == "__main__":
-    port_arg = int(sys.argv[1]) if len(sys.argv) > 1 else None
+    port_arg = int(os.environ.get("PORT", sys.argv[1] if len(sys.argv) > 1 else 5000))
     run_server(port_arg)
